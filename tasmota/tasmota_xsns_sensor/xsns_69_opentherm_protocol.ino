@@ -121,7 +121,7 @@ OpenThermCommand sns_opentherm_commands[] = {
      .m_flags = 0,
      .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
      .m_ot_make_request = sns_opentherm_get_generic_float,
-     .m_ot_parse_response = sns_opentherm_parse_generic_float,
+    .m_ot_parse_response = sns_opentherm_parse_dhw_temperature,
      .m_ot_appent_telemetry = sns_opentherm_tele_generic_float},
     {// Read Outside temperature
      .m_command_name = "TOUT",
@@ -129,7 +129,7 @@ OpenThermCommand sns_opentherm_commands[] = {
      .m_flags = 0,
      .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
      .m_ot_make_request = sns_opentherm_get_generic_float,
-     .m_ot_parse_response = sns_opentherm_parse_generic_float,
+     .m_ot_parse_response = sns_opentherm_parse_outside_temperature,
      .m_ot_appent_telemetry = sns_opentherm_tele_generic_float},
     {// Read Return water temperature
      .m_command_name = "TRET",
@@ -188,7 +188,7 @@ OpenThermCommand sns_opentherm_commands[] = {
      .m_ot_parse_response = sns_opentherm_parse_generic_u16,
      .m_ot_appent_telemetry = sns_opentherm_tele_u8_u8},
     {// Read Water pressure in CH circuit
-     .m_command_name = "OT18",
+        .m_command_name = "pressure",
      .m_command_code = (uint8_t)OpenThermMessageID::CHPressure,
      .m_flags = 0,
      .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
@@ -211,8 +211,24 @@ OpenThermCommand sns_opentherm_commands[] = {
      .m_ot_make_request = sns_opentherm_get_generic_u16,
      .m_ot_parse_response = sns_opentherm_parse_generic_u16,
      .m_ot_appent_telemetry = sns_opentherm_tele_generic_u16},
-    {// Number of starts burner
-     .m_command_name = "OT116",
+    {// Number of unsuccesstul burner starts 
+     .m_command_name = "UBStarts",
+     .m_command_code = (uint8_t)OpenThermMessageID::UnsuccessfulBurnerStarts,
+     .m_flags = 0,
+     .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
+     .m_ot_make_request = sns_opentherm_get_generic_u16,
+     .m_ot_parse_response = sns_opentherm_parse_generic_u16,
+     .m_ot_appent_telemetry = sns_opentherm_tele_generic_u16},
+    {// Number of low flame signals
+     .m_command_name = "FSTL",
+     .m_command_code = (uint8_t)OpenThermMessageID::FlameSignalTooLowNumber,
+     .m_flags = 0,
+     .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
+     .m_ot_make_request = sns_opentherm_get_generic_u16,
+     .m_ot_parse_response = sns_opentherm_parse_generic_u16,
+     .m_ot_appent_telemetry = sns_opentherm_tele_generic_u16},
+    {// Number of burner starts 
+        .m_command_name = "BStarts",
      .m_command_code = (uint8_t)OpenThermMessageID::SuccessfulBurnerStarts,
      .m_flags = 0,
      .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
@@ -228,7 +244,7 @@ OpenThermCommand sns_opentherm_commands[] = {
      .m_ot_parse_response = sns_opentherm_parse_generic_u16,
      .m_ot_appent_telemetry = sns_opentherm_tele_generic_u16},
     {// Number of hours that burner is in operation (i.e. flame on)
-     .m_command_name = "OT120",
+        .m_command_name = "BOH",
      .m_command_code = (uint8_t)OpenThermMessageID::BurnerOperationHours,
      .m_flags = 0,
      .m_results = {{.m_u8 = 0}, {.m_u8 = 0}},
@@ -517,6 +533,18 @@ void sns_opentherm_parse_boiler_temperature(struct OpenThermCommandT *self, stru
 {
     self->m_results[0].m_float = OpenTherm::getFloat(response);
     boilerStatus->m_boiler_temperature_read = self->m_results[0].m_float;
+}
+
+void sns_opentherm_parse_dhw_temperature(struct OpenThermCommandT *self, struct OT_BOILER_STATUS_T *boilerStatus, unsigned long response)
+{
+    self->m_results[0].m_float = OpenTherm::getFloat(response);
+    boilerStatus->m_dhw_temperature_read = self->m_results[0].m_float;
+}
+
+void sns_opentherm_parse_outside_temperature(struct OpenThermCommandT *self, struct OT_BOILER_STATUS_T *boilerStatus, unsigned long response)
+{
+    self->m_results[0].m_float = OpenTherm::getFloat(response);
+    boilerStatus->m_outside_temperature_read = self->m_results[0].m_float;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
